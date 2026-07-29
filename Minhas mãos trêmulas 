@@ -1,0 +1,52 @@
+(() => {
+let campoAlvo = null;
+
+document.addEventListener("input", async (e) => {
+    const el = e.target;
+
+    if (
+        !(el instanceof HTMLInputElement) &&
+        !(el instanceof HTMLTextAreaElement)
+    ) return;
+
+    if (!el.value.endsWith("tche")) return;
+
+    campoAlvo = el;
+
+    el.value = el.value.slice(0, -4);
+
+    el.dispatchEvent(new Event("input", {
+        bubbles: true
+    }));
+
+    const texto = prompt("Texto para transcrever:");
+
+    if (!texto) return;
+
+    campoAlvo.focus();
+
+    for (const letra of texto) {
+
+        const inicio = campoAlvo.selectionStart ?? campoAlvo.value.length;
+
+        campoAlvo.setRangeText(
+            letra,
+            inicio,
+            inicio,
+            "end"
+        );
+
+        campoAlvo.dispatchEvent(
+            new InputEvent("input", {
+                bubbles: true,
+                data: letra,
+                inputType: "insertText"
+            })
+        );
+
+        await new Promise(r => setTimeout(r, 20));
+    }
+});
+
+alert("Ativado! Digite 'tche' em qualquer campo para iniciar.");
+})();
